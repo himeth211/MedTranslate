@@ -1,0 +1,172 @@
+You are my coding agent. Build this as a real project in the workspace, not as chat-only code.
+
+PROJECT NAME:
+MedTranslate-AI
+
+GOAL:
+Create a beginner-friendly Streamlit app that takes an image or pdf of a precription provided by a doctor, extracts the text and provides a detailed summary
+of exactly what the medication is and what it mainly treats. The app should never precribe any medication or make any recommendations about the medications
+or dosages only explain in detail what the doctor has already provided.
+
+IMPORTANT EXECUTION RULES:
+- Create actual files in the workspace/project folder.
+- Do not only print code in chat.
+- If files already exist, update them.
+- Keep code simple, clean, modular, and easy to understand.
+- Use plain Python functions and short docstrings.
+- No external API calls.
+- After creating files, show only:
+  1. final file tree
+  2. files created/updated
+  3. exact command to run the app
+  4. any missing dependency or setup note
+  5. follow the "FINAL OUTPUT FORMAT" section exactly
+
+CREATE THIS FOLDER STRUCTURE:
+
+medtranslate-ai/
+   app.py              # Streamlit UI (The "face" of the agent)
+   ocr_engine.py       # OCR logic (Image/PDF to text)
+   med_parser.py       # Text cleaning and term normalization
+   agent_server.py     # Main orchestration (The "brain")
+   med_interpreter.py  # LLM synthesis (Interpreting clinical info)
+   communicator.py     # Data formatting for UI (The "narrator")
+   security.py         # Validation and PII masking
+   requirements.txt    # Project dependencies
+   README.md           # Documentation
+   sample_prescriptions.txt # Test data
+
+PROJECT REQUIREMENTS:
+
+1) Streamlit UI in app.py
+- Title: MedTranslate AI – Prescription Decoder
+- Add a text area for manual prescription text input
+- Add a file uploader that accepts images (.jpg, .png) and PDFs for scanning
+- Add a button: "Translate & Interpret Prescription"
+- Display errors nicely if image processing fails or input is invalid
+- Display final interpretation card with:
+  - Medication Name(s)
+  - Detailed & simple explanation (What it is and what it does)
+  - Patient-friendly instructions (plain language)
+  - Dosage and frequency summary
+  - Key warnings/side effects
+  - Important reminders (e.g., "Consult your pharmacist")
+  - Status icons/badges for safety checks
+- Keep the UI neat, professional, and minimal (use a high-contrast clinical theme)
+
+2) security.py
+Create these functions:
+- is_allowed_file(filename: str) -> bool
+  returns True only for image (.png, .jpg, .jpeg) and PDF (.pdf) files
+- sanitize_text(text: str) -> str
+  removes potential script tags, masks sensitive PII (Personally Identifiable Information), and trims whitespace
+- validate_prescription_input(text: str) -> tuple[bool, str]
+  validates:
+  - input is not empty (minimum character count)
+  - input length is within safety limits (to prevent injection)
+  - input contains recognizable text (alpha-numeric check)
+  returns (True, "") if valid, else (False, "error message")
+
+3) med_parser.py
+Create:
+- parse_medication_data(raw_text: str) -> list[str]
+Behavior:
+- split text into logical segments (by periods, new lines, or bullet points)
+- lowercase all text for standardization
+- trim excess whitespace
+- remove empty or non-informative strings (e.g., "take", "daily")
+- normalize medical brand/generic terms:
+  - map common abbreviations to full terms (e.g., "apap" -> "acetaminophen")
+  - ensure consistent naming (e.g., "ibuprofen" remains "ibuprofen")
+- remove duplicates while preserving the appearance order
+
+4) med_interpreter.py
+Create:
+- interpret_prescription(medications: list[str]) -> dict
+Return a dictionary with keys:
+- title (e.g., "Medication Overview for [Name]")
+- simple_explanation (What it is and what it does)
+- instructions (Simple, plain language dosage/frequency)
+- warnings (Key side effects or interactions)
+- professional_reminder (e.g., "Consult your pharmacist")
+
+Behavior:
+- Process the identified list of medications through an LLM
+- If the medication is a pain reliever, provide instructions for general pain management
+- If the medication is an antibiotic, emphasize completing the full course
+- If the medication is a maintenance drug (e.g., blood pressure), emphasize daily consistency
+- Otherwise, provide a general summary of the medication’s intended use
+- Create 3 to 4 clear, concise bullet points for instructions
+- Ensure all outputs are in "plain language" (avoid medical jargon)
+- Include a safety status: "Verified" or "Caution Required" based on input clarity
+
+5) communicator.py
+Create:
+- format_interpretation(interpretation: dict) -> dict
+Behavior:
+- convert the medication name into a clear, clinical heading
+- apply formatting to instructions (ensure dosage/frequency are bolded or easy to scan)
+- add appropriate health-related iconography/emojis (e.g., 💊 for meds, ⚠️ for warnings)
+- add a professional, clear summary note regarding adherence
+- return a dictionary with:
+  - display_heading
+  - medication_name
+  - explanation
+  - usage_instructions
+  - warnings
+  - professional_note
+  - safety_badge_status
+
+6) mcp_server.py
+This is the central orchestration module for the prescription agent workflow.
+Create:
+- process_prescription_input(raw_text: str) -> dict
+Behavior:
+- sanitize text using security.py
+- parse medications using med_parser.py
+- validate medication list using security.py
+- interpret clinical data using med_interpreter.py
+- format output using communicator.py
+- return the final structured dictionary ready for the UI
+- raise clean ValueError messages for any invalid inputs or security violations
+
+7) sample_prescriptions.txt
+Put sample (mock/anonymized) content like:
+- "Amoxicillin 500mg, 1 capsule 3 times daily for 7 days"
+- "Lisinopril 10mg, take 1 tablet by mouth daily for blood pressure"
+- "Metformin 500mg, take with meals, twice a day"
+
+8) requirements.txt
+Include needed packages:
+streamlit
+pillow
+pytesseract
+pydantic
+openai
+
+9) README.md
+Write a simple README with:
+- Project Title: MedTranslate AI – Prescription Decoder
+- Features: Secure PII redaction, OCR scanning, medical jargon translation, and dosage simplification.
+- File Structure: (Include the list of 7 files we defined)
+- How to Install: Instructions to set up the Antigravity IDE and install dependencies via `pip install -r requirements.txt`
+- How to Run: Command to launch the Streamlit app (`streamlit run app.py`)
+- Sample Input: Example prescription text provided in sample_prescriptions.txt
+- Architecture: Streamlit UI -> Security -> OCR Engine -> Med Parser -> Med Interpreter -> Communicator -> Output
+
+CODE STYLE:
+- Beginner-friendly: Focus on readability and standard Python patterns.
+- Short functions: Each function should handle one distinct task (e.g., OCR extraction vs. parsing).
+- Clean naming: Use descriptive snake_case for functions and variables.
+- No unnecessary classes: Use functional programming where possible to keep the pipeline simple.
+- Type hints: Use basic type hints (e.g., list[str], dict, str) to make the code easier for the IDE to suggest completions.
+- Consistent formatting: Use Black-style formatting.
+- Logging: Replace "minimal comments" with "clear docstrings" for functions—this helps the AI agent understand the purpose of each function when it modifies code later.
+
+FINAL OUTPUT FORMAT:
+After writing files, do not paste all code in one block. 
+Show:
+- Final file tree (graphical representation).
+- List of created/updated files.
+- Run command: `streamlit run app.py`
+- Setup note: "Open the project root directory in your Antigravity IDE and run `agy start` before beginning."

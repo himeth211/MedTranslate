@@ -1,0 +1,7 @@
+streamlit
+pillow
+pytesseract
+pymupdf
+pydantic
+openai
+pypdf
